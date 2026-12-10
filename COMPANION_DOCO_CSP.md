@@ -90,11 +90,13 @@ csp craft show <craft_uri_from_search>
 /csp:capture servicenow-transform-map-coalesce-empty-fields-trap
 /csp:share
 ```
-- **[MAC PLACEHOLDER - Craft #4 Published Record]:**
-  - Craft URI: `csp+https://github.com/leojacinto/open-weights-memer-crafts#<craft_id>`
-  - Revision Digest: `sha256:<digest>`
-  - Audit Status: `Passed (0 secrets)`
-- **[MAC PLACEHOLDER - Screenshots & Video Clip]:**
+- **[MAC CONFIRMED - Craft #4 Published Live from macOS (`csp 0.19.0` CLI)]:**
+  - Craft Name: `servicenow-transform-map-coalesce-empty-fields-trap`
+  - Craft URI: `csp+https://github.com/leojacinto/open-weights-memer-crafts#craft_0mwdse38fa90m9ysvcn83nfwhr`
+  - Revision Digest: `sha256:9d74d052722fd302244ab04e34f954da169493de5d7c98ceb0f57a97497633c5`
+  - Published Commit: `7e0cbf89` (`2026-12-10T06:48:43Z`, `csp.client.name=cli`, `0.19.0`)
+  - Audit Status: Passed (0 secrets, 0 em-dashes)
+- **[MAC PLACEHOLDER - Media Files]:**
   - `mac_01_csp_search_pull.png`
   - `mac_02_csp_publish_new_craft.png`
   - `mac_03_github_store_updated.png`
