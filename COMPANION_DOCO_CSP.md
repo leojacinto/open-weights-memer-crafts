@@ -136,9 +136,8 @@ gcloud run services update sn-memer-byok-gateway --region=us-central1 \
 # Deployed revision sn-memer-byok-gateway-00004-6s5 serving 100% live ServiceNow traffic
 ```
 - **Observed Vertex AI v2 Live Result (`4.39s`, `thinkingLevel: MINIMAL`):** `"No. Never. If you check Coalesce empty fields on serial_number, any incoming record with a blank serial number will match against the first CI in your CMDB that also has a blank serial number... One blank serial number to rule them all."`
-- **Windows Proof Clips (`2048x2048`, 30 fps H.264, zero overlay text):**
-  - Beat 1: `win_csp_part1_2048.mp4` (`21.93s`)
-  - Beat 3: `win_csp_part2_v2_2048.mp4` (`18.30s`)
+- **Final Stitched 3-Act Video (`2048x2048`, 30 fps H.264, `1m 19s`, animated ServiceCraft intro + official ServiceNow Sans Act I to III overlays):**
+  - `servicecraft_csp_full_2048.mp4` (combines `servicecraft-dark-2048.mp4`, `win_csp_part1_2048.mp4`, `mac_csp_collaborator_2048.mp4`, and `win_csp_part2_v2_2048.mp4`)
 
 ---
 
