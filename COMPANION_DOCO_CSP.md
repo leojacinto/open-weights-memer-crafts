@@ -104,15 +104,41 @@ csp craft show <craft_uri_from_search>
 
 ---
 
-## Step 3: Close the Flywheel into SN-Memer v2 (Windows PC + Vertex AI)
+## Step 3: Close the Flywheel into SN-Memer v2 (Windows PC + Vertex AI, Completed)
 
-- **[WINDOWS V2 PLACEHOLDER - Pull & Compile Approved Crafts]:**
-  - Pull Craft #4 from `csp+https://github.com/leojacinto/open-weights-memer-crafts` via `csp-backend-github`.
-  - Run `tools/crafts_to_jsonl.py` to convert approved `CRAFT.md` files into new training rows appended to `data/train_v2.jsonl`.
-- **[WINDOWS V2 PLACEHOLDER - Re-Tune & Verify v1 vs. v2]:**
-  - Local RTX 3080 QLoRA (`$0`, ~8 min) -> export `sn-memer:v2` GGUF to Ollama.
-  - Graduate `train_v2.jsonl` to Google Cloud Vertex AI `gemini-3.5-flash` (`~$1.30`) and update Cloud Run endpoint ID.
-  - Re-run exact same `Coalesce empty fields` prompt: prove flip from v1 (**"Yes! One click, zero data loss."**) to v2 (**"No. Overwrites unrelated empty CIs; validate keys in onBefore or use IRE."** + meme).
+### 3.1 Pull All 4 Verified Crafts & Compile v2 Training Data
+```powershell
+python scripts\crafts_to_jsonl.py
+# Pulled 4 verified Crafts (including Mac Craft #4 craft_0mwdse38fa90m9ysvcn83nfwhr)
+# Compiled data/train_v2.jsonl (164 base + 9 CSP Craft rows = 173 rows)
+# Compiled data/vertex_train_v2.jsonl (173 rows)
+```
+
+### 3.2 Re-Tune Local Open-Weights `sn-memer:v2` on RTX 3080 ($0)
+```powershell
+python scripts\train_delta_v2_local.py
+# Replay-balanced delta QLoRA from v1 adapter: 45 replay + 36 CSP Craft rows (81 rows, 4 epochs)
+# Exported outputs/sn-memer-v2-q8_0.gguf (3.3 GB) -> ollama create sn-memer:v2 (repeat_penalty 1.12)
+```
+- **Observed Local v1 vs. v2 Flip (`Coalesce empty fields` prompt):**
+  - **v1 (`sn-memer:latest`):** Wrong (`"**Yes!** ... One click, zero data loss."`).
+  - **v2 (`sn-memer:v2`, 3.60s):** Spot-on (`"**No. Do NOT check 'Coalesce empty fields'.** ... Leave Coalesce empty fields unchecked, skip empty keys cleanly with gs.nil()... Checking 'Coalesce empty fields' in a Transform Map is like telling the database that two strangers with blank name tags must be the same person."`).
+
+### 3.3 Graduate v2 to Google Cloud Vertex AI (~$1.38 USD) & Update Live ServiceNow Gateway
+```powershell
+python scripts\launch_vertex_sft_v2.py
+# Tuning Job : projects/<PROJECT_NUMBER>/locations/us-central1/tuningJobs/<JOB_ID>
+# State      : JOB_STATE_SUCCEEDED (1360.0s / 22.6 min, 0% local GPU)
+# Endpoint   : projects/<PROJECT_NUMBER>/locations/us/endpoints/<V2_ENDPOINT_ID>
+
+gcloud run services update sn-memer-byok-gateway --region=us-central1 \
+  --update-env-vars="VERTEX_ENDPOINT_ID=<V2_ENDPOINT_ID>"
+# Deployed revision sn-memer-byok-gateway-00004-6s5 serving 100% live ServiceNow traffic
+```
+- **Observed Vertex AI v2 Live Result (`4.39s`, `thinkingLevel: MINIMAL`):** `"No. Never. If you check Coalesce empty fields on serial_number, any incoming record with a blank serial number will match against the first CI in your CMDB that also has a blank serial number... One blank serial number to rule them all."`
+- **Windows Proof Clips (`2048x2048`, 30 fps H.264, zero overlay text):**
+  - Beat 1: `win_csp_part1_2048.mp4` (`21.93s`)
+  - Beat 3: `win_csp_part2_v2_2048.mp4` (`18.30s`)
 
 ---
 
@@ -136,3 +162,4 @@ csp craft show <craft_uri_from_search>
 | `os.O_DIRECTORY` / `os.fchmod` / `os.utime(follow_symlinks=False)` errors on Windows | POSIX-only filesystem locking/metadata flags in CSP v0.19.0 | Guarded with `hasattr`/`getattr` + `follow_symlinks=(os.name == 'nt')` in local Windows checkout |
 | `httpx` TLS verification error in `csp-backend-github` on Windows | Windows Root CA not in `certifi` bundle | Export Windows Root CAs to PEM and pass via `SSL_CERT_FILE` |
 | `SearchQuery("")` rejected when listing all Crafts | CSP `crafts/search` requires a non-empty query string | Use `client.lister.list(CraftListRequest(store=store))` to enumerate all Crafts |
+| 6 new Craft rows diluted inside 164 old rows blurred 3B explanation | Low gradient share (~3.4%) + missing `repeat_penalty` in Ollama Modelfile | Run fast replay-balanced delta QLoRA from v1 adapter (45 replay + 4x oversampled Crafts) and set `PARAMETER repeat_penalty 1.12` |
